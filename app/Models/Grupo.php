@@ -16,10 +16,11 @@ class Grupo extends Model
         return $this->belongsTo(User::class, 'creador_id');
     }
 
-    public function usuarios()
-    {
-        return $this->belongsToMany(User::class, 'grupo_usuario')
-                    ->withPivot(['es_administrador', 'bloqueado'])
-                    ->withTimestamps();
-    }
+public function usuarios()
+{
+    return $this->belongsToMany(User::class, 'grupo_usuario', 'grupo_id', 'usuario_id')
+                ->withPivot('es_administrador', 'bloqueado')
+                ->withTimestamps();
+}
+
 }

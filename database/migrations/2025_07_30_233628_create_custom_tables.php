@@ -63,7 +63,6 @@ return new class extends Migration
             $table->date('fecha_vencimiento')->nullable();
             $table->foreignId('usuario_id')->constrained('users');
             $table->foreignId('estado_id')->constrained('estado_solicitudes');
-            $table->boolean('firma_digital')->default(false);
             $table->boolean('completada')->default(false);
             $table->timestamps();
             $table->softDeletes();
@@ -73,9 +72,11 @@ return new class extends Migration
         Schema::create('participaciones_chat', function (Blueprint $table) {
             $table->id();
             $table->foreignId('solicitud_id')->constrained('solicitudes')->cascadeOnDelete();
-            $table->foreignId('usuario_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('usuario_id')->nullable()->constrained('users')->cascadeOnDelete();
+            $table->foreignId('grupo_id')->nullable()->constrained('grupos')->cascadeOnDelete();
             $table->timestamps();
-            $table->unique(['solicitud_id', 'usuario_id']);
+
+            $table->unique(['solicitud_id', 'usuario_id', 'grupo_id'], 'participacion_unica');
         });
 
         // Actividad del chat (último visto, mensajes no leídos, etc.)
@@ -93,7 +94,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('solicitud_id')->constrained('solicitudes')->cascadeOnDelete();
             $table->foreignId('remitente_id')->constrained('users')->cascadeOnDelete();
-            $table->text('contenido');
+            $table->text('contenido')->nullable();;
             $table->boolean('destacado')->default(false); // mensaje resaltado
             $table->timestamps();
         });
